@@ -226,6 +226,70 @@ table.t td.r,table.t th.r{text-align:right}
 .dup td{opacity:.55}
 .catmgr{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;align-items:center;margin-bottom:8px}
 .catmgr small{color:var(--ink-3);font-size:12px;white-space:nowrap}
+/* Início: o mês numa tela só */
+.home{display:flex;flex-direction:column;gap:14px}
+.home>div{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (min-width:980px){
+  body.wide .wrap,body.wide .top-in{max-width:1240px}
+  body.wide .fab{right:max(16px,calc(50% - 604px))}
+  .home{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.85fr);grid-template-areas:"g c r";align-items:start}
+  .hc1{grid-area:g}.hc2{grid-area:c}.hc3{grid-area:r}
+}
+.conta .panel-h{margin-bottom:6px}
+.cl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0 4px;border-top:1px solid var(--line);font-weight:600}
+.cl.first{border-top:0}
+.cl>span{display:flex;align-items:center;gap:8px;min-width:0}
+.cl small{font-weight:400;color:var(--ink-3);font-size:12px}
+.cl b,.res b{font-family:var(--f-num);font-weight:500;white-space:nowrap}
+.sub{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--ink-3);padding:1px 0 1px 18px}
+.sub span:last-child{font-family:var(--f-num);white-space:nowrap}
+.res{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding:12px 14px;border-radius:12px;font-weight:700;border:0;width:100%;text-align:left}
+.res b{font-size:24px}
+.res.neg{background:var(--bad-soft);color:var(--bad)}
+.res.pos{background:var(--good-soft);color:var(--good)}
+.res.zero{background:var(--sunk);color:var(--ink-2)}
+.res.warnr{background:var(--warn-soft);color:var(--warn);margin:0 0 4px;padding:10px 12px}
+.res.warnr b{font-size:20px}
+.pers+.pers{margin-top:14px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.fl:first-of-type{border-top:0}
+.fn{display:flex;align-items:center;gap:8px;font-weight:600}
+.fl>b{font-weight:500;font-size:16px;white-space:nowrap}
+.fs{grid-column:1/-1;font-size:12.5px;color:var(--ink-3);padding-left:18px}
+.res .pn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}.res.warnr .pill{background:var(--surface)}
+.gh2>span:first-child{white-space:nowrap;overflow:hidden}
+.gh{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:14px;padding:8px 0 3px;border-bottom:1px solid var(--line)}
+.gh .num{font-weight:500}
+.lr2{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:3px 0;color:var(--ink-2)}
+.lr2 .num{white-space:nowrap}
+.lr{display:grid;grid-template-columns:minmax(0,1fr) 128px 104px 92px;gap:8px;align-items:center;padding:6px 4px;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;font-size:14px;min-height:40px}
+button.lr:hover{background:var(--sunk)}
+.lr .d{display:flex;gap:5px;align-items:center;flex-wrap:wrap;min-width:0}
+.lr .dt{overflow-wrap:anywhere}
+.lr .c{font-size:12px;color:var(--ink-3);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr .n{text-align:right;font-family:var(--f-num);font-size:13.5px;white-space:nowrap}
+.lr .h,.gh2 .h{color:var(--warn)}
+.lr.head{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);font-weight:600;min-height:0}
+.lr.head .n{font-family:var(--f-body);font-size:11.5px}
+.gh2{display:grid;grid-template-columns:minmax(0,1fr) 104px 92px;gap:8px;align-items:center;padding:14px 4px 6px;font-weight:700;border-bottom:2px solid var(--line)}
+.gh2>span:first-child{display:flex;align-items:center;gap:8px;min-width:0}
+.gh2 small{font-weight:500;font-size:12px}
+.gh2 .num{text-align:right;font-weight:500;white-space:nowrap}
+.addln{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--accent-ink);font-size:13px;font-weight:600;padding:8px 4px;min-height:40px}
+.addln svg.i{width:18px;height:18px}
+@media (max-width:600px){
+  .lr{grid-template-columns:minmax(0,1fr) 88px 80px;align-items:start}
+  .lr .d{grid-column:1;grid-row:1}
+  .lr .c{grid-column:1;grid-row:2;margin-top:-2px}
+  .lr .n{grid-row:1/span 2;align-self:center;font-size:12.5px}
+  .lr>.n:nth-child(3){grid-column:2}.lr>.n:nth-child(4){grid-column:3}
+  .lr.head .n{grid-row:1}
+  .lr.head .c{display:none}
+  .gh2{grid-template-columns:minmax(0,1fr) 88px 80px}
+  .gh2 .num{font-size:12.5px}
+  .conta .res b{font-size:22px}
+}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(16px);opacity:.6}}}
 </style>
 </head>
@@ -376,12 +440,12 @@ const S = {
   db:null, owner:false, canEdit:false, ready:false, error:null,
   months:{}, config:null, helDocs:{}, ym:todayYM, tab:"inicio",
   filterCard:"all", filterCat:"", query:"", rangeN:12, catOpen:null, imp:null, dl:null,
-  open:{}, pending:0, syncErr:false, hideVals:false,
+  open:{}, homeGroup:"card", editMoney:false, pending:0, syncErr:false, hideVals:false,
 };
 const tab0=(location.hash||"").replace("#","");
 if(TABS.includes(tab0))S.tab=tab0;
 try{const t=localStorage.getItem("gm.tab");if(t&&!tab0&&TABS.includes(t))S.tab=t;const r=localStorage.getItem("gm.range");if(r)S.rangeN=+r;
-  S.open=JSON.parse(localStorage.getItem("gm.open")||"{}");S.hideVals=localStorage.getItem("gm.hide")==="1"}catch(e){}
+  S.open=JSON.parse(localStorage.getItem("gm.open")||"{}");S.hideVals=localStorage.getItem("gm.hide")==="1";S.homeGroup=localStorage.getItem("gm.hgrp")||"card"}catch(e){}
 if(S.tab==="mes")S.tab="inicio";
 /* theme: auto (segue o aparelho) / claro / escuro */
 const THEMES=[["auto","Automático"],["light","Claro"],["dark","Escuro"]];
@@ -582,25 +646,20 @@ function render(){
     <div class="row" style="justify-content:center">${em?`<button class="btn primary" data-act="switchAcc">Sair e entrar com outra conta</button>`:""}<button class="btn" onclick="location.reload()">Tentar de novo</button></div></div>`;return}
   if(S.needLogin){$main.innerHTML=`<div class="panel empty" style="display:flex;flex-direction:column;gap:14px;align-items:center"><img src="icons/icon-192.png" alt="" width="64" height="64" style="border-radius:16px"><h2>Entre para ver seus gastos</h2><p style="margin:0">Use sua conta Google. Os dados ficam sincronizados entre celular e computador.</p><button class="btn primary" data-act="login">Entrar com Google</button></div>`;return}
   if(!S.ready){$main.innerHTML=`<div class="skeleton">Carregando seus gastos…</div>`;return}
+  document.body.classList.toggle("wide",S.tab==="inicio");
   const v={inicio:vInicio,lanc:vLanc,painel:vPainel,helena:vHelena,importar:vImportar,ajustes:vAjustes}[S.tab]||vInicio;
   $main.innerHTML=v();
 }
 
-/* --- Início --- */
+/* --- Início: o mês numa tela só (conta do mês, faturas, a receber e todos os gastos) --- */
 function vInicio(){
   const doc=getMonth(S.ym); const t=totals(doc);
   const pend=pendingRecs(S.ym);
-  const neg=t.sobra<0;
-  const parts=[[t.nu.me,"var(--nu)"],[t.inter.me,"var(--inter)"],[t.outros.me,"#c9d2df"],[t.plan,"#86b6ef"]];
-  const base=Math.max(t.inc,t.saidas)||1;
-  let h=`<section class="hero" aria-label="Resumo do mês">
-    <div class="lbl"><span>Sobra de ${esc(dueName(S.ym))}</span><button class="eye" data-act="eye" aria-label="${S.hideVals?"Mostrar valores":"Ocultar valores"}">${ico(S.hideVals?"eyeOff":"eye")}</button></div>
-    <div class="big money">${fmt(t.sobra)}</div>
-    ${t.inc===0?`<span class="pill neutral">Sem entradas lançadas</span>`:neg?`<span class="pill bad">${ico("arrowDown","i")}No negativo</span>`:`<span class="pill good">${ico("check","i")}No positivo</span>`}
-    <div class="flowbar" role="img" aria-label="Saídas em relação às entradas">${parts.filter(p=>p[0]>0).map(p=>`<i style="width:${(p[0]/base*100).toFixed(2)}%;background:${p[1]}"></i>`).join("")}</div>
-    <div class="row2"><div><small>Entradas</small><b class="money">${fmt(t.inc)}</b></div><div><small>Saídas (sua parte + planejamento)</small><b class="money">${fmt(t.saidas)}</b></div></div>
-  </section>`;
-  h+=`<nav class="quick" aria-label="Atalhos">
+  const ppl=people(); const one=ppl.length===1; const oName=one?ppl[0].name:"Outros";
+  const neg=t.sobra<-0.004;
+  const minus=v=>`<b class="money">−${fmt(v)}</b>`;
+  const subs=list=>(list||[]).map(x=>`<div class="sub"><span>${esc(x.d)}</span><span class="money">${fmt(x.v)}</span></div>`).join("");
+  let h=`<nav class="quick" aria-label="Atalhos">
     <button data-act="add"><span class="ic">${ico("plus")}</span>Novo gasto</button>
     <button data-act="goto" data-tab="importar"><span class="ic">${ico("upload")}</span>Importar</button>
     <button data-act="helena"><span class="ic">${ico("user")}</span>A receber</button>
@@ -617,28 +676,79 @@ function vInicio(){
     <input id="rv-${r.id}" class="num" inputmode="decimal" value="${money(r.v)}" aria-label="Valor de ${esc(r.d)}">
     <button class="btn sm primary" data-act="recOk" data-id="${r.id}">Lançar</button><button class="btn sm ghost" data-act="recSkip" data-id="${r.id}">Pular</button></div>`).join("")}</div>`;
   }
-  // gavetas dos cartões
-  const items=((doc&&doc.items)||[]).map((it,i)=>({it,i}));
-  for(const c of ["nu","inter","outros"]){
-    const g=items.filter(x=>x.it.c===c);
-    const sub=c==="outros"?`PIX, débito e boletos · ${t[c].n} lançamento${t[c].n===1?"":"s"}`:`Vence em ${dueName(S.ym)} · ${t[c].n} lançamento${t[c].n===1?"":"s"}`;
-    h+=drawer("card-"+c,`<span class="ico" style="background:${CARDS[c].color}">${ico(c==="outros"?"receipt":"card")}</span>`,
-      c==="outros"?"Outras contas":"Fatura "+CARDS[c].name,sub,`<span class="money">${fmt(t[c].tot)}</span><small>sua parte <span class="money">${fmt(t[c].me)}</span></small>`,
-      `<div class="kv"><span>Sua parte</span><b class="money">${fmt(t[c].me)}</b></div><div class="kv"><span>${people().length>1?"Parte de outros":"Parte da Helena"}</span><b class="money">${fmt(t[c].hel)}</b></div>
-       <div class="ledger">${g.length?g.map(x=>itemRow(x.it,x.i)).join(""):`<div class="empty">Nenhum lançamento.</div>`}</div>
-       <button class="btn sm block" data-act="add" data-card="${c}" style="margin-top:8px">${ico("plus","i")}Adicionar em ${c==="outros"?"outras contas":CARDS[c].name}</button>`);
+  // conta do mês: entradas − cada saída − planejamento = sobra
+  const outrosMe=((doc&&doc.items)||[]).filter(it=>(CARDS[it.c]?it.c:"outros")==="outros"&&myShare(it)>0);
+  const outrosSub=outrosMe.slice(0,6).map(it=>({d:it.d,v:myShare(it)}));
+  const saidaTot=t.nu.me+t.inter.me+t.outros.me+t.plan; const base=Math.max(t.inc,saidaTot)||1;
+  const fb=[[t.nu.me,"var(--nu)"],[t.inter.me,"var(--inter)"],[t.outros.me,"var(--outros)"],[t.plan,"var(--accent)"]].filter(p=>p[0]>0);
+  const conta=`<section class="panel conta" aria-label="Conta do mês">
+    <div class="panel-h"><h3>Conta do mês</h3><button class="iconbtn flat" data-act="eye" aria-label="${S.hideVals?"Mostrar valores":"Ocultar valores"}">${ico(S.hideVals?"eyeOff":"eye")}</button></div>
+    <div class="cl first"><span>Entradas</span><b class="money">${fmt(t.inc)}</b></div>
+    ${(doc&&doc.inc&&doc.inc.length)?subs(doc.inc):`<div class="sub"><span>Nenhuma entrada lançada</span><span></span></div>`}
+    <div class="cl"><span><i class="sw" style="background:var(--nu)"></i>Nubank · sua parte</span>${minus(t.nu.me)}</div>
+    <div class="cl"><span><i class="sw" style="background:var(--inter)"></i>Inter · sua parte</span>${minus(t.inter.me)}</div>
+    <div class="cl"><span><i class="sw" style="background:var(--outros)"></i>Outras contas</span>${minus(t.outros.me)}</div>
+    ${subs(outrosSub)}${outrosMe.length>6?`<div class="sub"><span>e mais ${outrosMe.length-6}</span><span></span></div>`:""}
+    <div class="cl"><span><i class="sw" style="background:var(--accent)"></i>Planejamento <small>sai da sobra</small></span>${minus(t.plan)}</div>
+    ${subs(doc&&doc.plan)}
+    <div class="res ${t.inc===0&&saidaTot===0?"zero":neg?"neg":"pos"}"><span>${neg?"Faltam":"Sobram"}</span><b class="money">${fmt(Math.abs(t.sobra))}</b></div>
+    <div class="flowbar" role="img" aria-label="Saídas em relação às entradas" style="margin-top:10px">${fb.map(p=>`<i style="width:${(p[0]/base*100).toFixed(2)}%;background:${p[1]}"></i>`).join("")}</div>
+    <div class="muted" style="font-size:12px;margin-top:6px">Saídas <span class="money">${fmt(saidaTot)}</span> para <span class="money">${fmt(t.inc)}</span> de entradas</div>
+    <button class="btn sm block" data-act="editMoney" aria-expanded="${!!S.editMoney}" style="margin-top:10px">${S.editMoney?"Fechar edição":"Editar entradas e planejamento"}</button>
+    ${S.editMoney?`<div style="margin-top:10px">${listEditor("inc","Entradas",doc?doc.inc:[])}<div style="height:10px"></div>${listEditor("plan","Planejamento (sai da sobra)",doc?doc.plan:[])}</div>`:""}
+  </section>`;
+  // faturas: o que pagar a cada banco, separando a sua parte
+  const fat=`<section class="panel"><div class="panel-h"><h3>Faturas a pagar</h3><span class="muted" style="font-size:12px">vencem em ${esc(dueName(S.ym))}</span></div>
+    ${["nu","inter"].map(c=>`<div class="fl"><span class="fn"><i class="sw" style="background:${CARDS[c].color}"></i>${CARDS[c].name}</span><b class="num money">${fmt(t[c].tot)}</b><span class="fs">você <span class="num money">${fmt(t[c].me)}</span>${t[c].hel?` · ${esc(one?oName:"outros")} <span class="num money">${fmt(t[c].hel)}</span>`:""}</span></div>`).join("")}
+  </section>`;
+  // a receber: o que cada pessoa deve, item por item
+  let rec="";
+  for(const p of ppl){
+    const x=personDoc(S.ym,p.id); const tot=x?x.total:0;
+    if(p.id!=="hel"&&!tot&&!(x&&x.items.length))continue;
+    let body="";
+    if(x){
+      for(const c of ["nu","inter","outros"]){
+        const g=x.items.filter(i=>(CARDS[i.c]?i.c:"outros")===c); if(!g.length)continue;
+        body+=`<div class="gh"><span>${CARDS[c].name}</span><span class="num money">${fmt(g.reduce((a,i)=>a+i.v,0))}</span></div>`;
+        body+=g.map(i=>`<div class="lr2"><span>${esc(i.d)}${i.kind==="half"?" <small class=\"muted\">½</small>":""}</span><span class="num money">${fmt(i.v)}</span></div>`).join("");
+      }
+      if(x.adj&&x.adj.length){body+=`<div class="gh"><span>Ajustes</span><span class="num money">${fmt(x.adj.reduce((a,i)=>a+i.v,0))}</span></div>`+x.adj.map(i=>`<div class="lr2"><span>${esc(i.d)}</span><span class="num money">${fmt(i.v)}</span></div>`).join("")}
+    }
+    rec+=`<div class="pers"><button class="res warnr" data-act="person" data-id="${esc(p.id)}" aria-label="Abrir ${esc(p.name)}"><span class="pn">${esc(p.name)} deve ${x&&x.paid&&tot?`<span class="pill good">Pago</span>`:tot>0?`<span class="pill warn">Pendente</span>`:""}</span><b class="money">${fmt(tot)}</b></button>
+    ${body||`<div class="muted" style="font-size:13px;padding:4px 0">Nada a receber neste mês.</div>`}</div>`;
   }
-  // entradas e planejamento
-  h+=drawer("money",`<span class="ico" style="background:var(--good)">${ico("wallet")}</span>`,"Entradas e planejamento",
-    `Entradas ${fmt(t.inc)} · planejamento ${fmt(t.plan)}`,`<span class="money">${fmt(t.inc-t.plan)}</span><small>disponível</small>`,
-    listEditor("inc","Entradas",doc?doc.inc:[])+`<div style="height:10px"></div>`+listEditor("plan","Planejamento (reserva, metas)",doc?doc.plan:[]));
-  // a receber (Helena e outras pessoas)
-  for(const p of people()){const x=personDoc(S.ym,p.id);const tot=x?x.total:0;if(p.id!=="hel"&&!tot)continue;
-    h+=`<button class="panel" data-act="person" data-id="${esc(p.id)}" style="display:grid;grid-template-columns:44px minmax(0,1fr) auto 20px;gap:12px;align-items:center;text-align:left;width:100%;min-height:64px">
-    <span class="ico" style="width:44px;height:44px;border-radius:14px;background:var(--warn-soft);color:var(--warn);display:grid;place-items:center;font-weight:700;font-family:var(--f-display)">${esc(p.name.slice(0,1).toUpperCase())}</span>
-    <span><b style="display:block">${esc(p.name)} deve</b><small class="muted">Fatura que vence em ${esc(dueName(S.ym))}</small></span>
-    <span style="text-align:right"><span class="num money" style="font-size:16px">${fmt(tot)}</span><br>${x&&x.paid&&tot?`<span class="pill good">Pago</span>`:tot>0?`<span class="pill warn">Pendente</span>`:""}</span>
-    <span class="muted">${ico("chev")}</span></button>`}
+  const receber=`<section class="panel"><div class="panel-h"><h3>A receber</h3></div>${rec}</section>`;
+  // todos os gastos do mês, sem gavetas
+  const items=((doc&&doc.items)||[]).map((it,i)=>({it,i}));
+  const byCat=S.homeGroup==="cat";
+  let groups=[];
+  if(byCat){const m={};for(const r of items){const k=r.it.cat||"Outros";(m[k]=m[k]||[]).push(r)}
+    groups=Object.entries(m).map(([k,g])=>({key:k,name:k,rows:g})).sort((a,b)=>b.rows.reduce((s,r)=>s+myShare(r.it),0)-a.rows.reduce((s,r)=>s+myShare(r.it),0))}
+  else groups=["nu","inter","outros"].map(c=>({key:c,name:CARDS[c].name,color:CARDS[c].color,rows:items.filter(r=>(CARDS[r.it.c]?r.it.c:"outros")===c)}));
+  const row=({it,i})=>{
+    const tg=[];
+    if(it.inst)tg.push(`<span class="tag">${it.inst.n}/${it.inst.N}</span>`);
+    if(it.sp==="half")tg.push(`<span class="tag half">½ ${esc(pname(whoOf(it)))}</span>`);
+    if(it.sp==="hel")tg.push(`<span class="tag hel">${esc(pname(whoOf(it)))}</span>`);
+    if(it.rec)tg.push(`<span class="tag">fixo</span>`);
+    if(it.tag)tg.push(`<span class="tag">#${esc(it.tag)}</span>`);
+    const me=myShare(it),ot=helShare(it);
+    return `<button class="lr" data-act="edit" data-i="${i}"><span class="d"><span class="dt">${esc(it.d)}</span>${tg.join("")}</span><span class="c">${esc(byCat?CARDS[it.c]?CARDS[it.c].name:"Outras contas":(it.cat||"Outros"))}${it.dt?" · "+fmtDate(it.dt).slice(0,5):""}</span><span class="n money">${me?fmt(me):"—"}</span><span class="n h money">${ot?fmt(ot):""}</span></button>`;
+  };
+  let gl="";
+  for(const g of groups){
+    if(!g.rows.length&&byCat)continue;
+    const me=g.rows.reduce((s,r)=>s+myShare(r.it),0),ot=g.rows.reduce((s,r)=>s+helShare(r.it),0);
+    gl+=`<div class="gh2"><span>${g.color?`<i class="sw" style="background:${g.color}"></i>`:""}${esc(g.name)} <small class="muted">${g.rows.length}</small></span><span class="num money">${fmt(me)}</span><span class="num h money">${ot?fmt(ot):""}</span></div>`;
+    gl+=g.rows.map(row).join("");
+    if(!byCat)gl+=`<button class="addln" data-act="add" data-card="${g.key}">${ico("plus","i")}Adicionar em ${g.key==="outros"?"outras contas":esc(g.name)}</button>`;
+  }
+  const gastos=`<section class="panel"><div class="panel-h"><h3>Gastos de ${esc(dueName(S.ym))}</h3><div class="seg" role="group" aria-label="Agrupar gastos"><button data-act="homeGroup" data-k="card" aria-pressed="${!byCat}">Cartão</button><button data-act="homeGroup" data-k="cat" aria-pressed="${byCat}">Categoria</button></div></div>
+    ${items.length||!byCat?`<div class="lr head" aria-hidden="true"><span>Descrição</span><span class="c">${byCat?"Onde":"Categoria"}</span><span class="n">Você</span><span class="n">${esc(oName)}</span></div>${gl}`:""}
+    ${items.length?"":`<div class="empty">Nenhum lançamento neste mês. Use <b>+ Gasto</b> ou <b>Importar</b>.</div>`}
+  </section>`;
+  h+=`<div class="home"><div class="hc2">${conta}${fat}</div><div class="hc3">${receber}</div><div class="hc1">${gastos}</div></div>`;
   return h;
 }
 function drawer(key,icon,title,sub,val,body){
@@ -1323,6 +1433,8 @@ document.addEventListener("click",e=>{
     case "goto":S.tab=el.dataset.tab;if(el.dataset.anchor)S.open["a-"+el.dataset.anchor]=true;setTab();break;
     case "gotoM":S.userNav=true;S.ym=el.dataset.m;render();break;
     case "fcard":S.filterCard=el.dataset.k;render();break;
+    case "homeGroup":S.homeGroup=el.dataset.k==="cat"?"cat":"card";try{localStorage.setItem("gm.hgrp",S.homeGroup)}catch(_){}render();break;
+    case "editMoney":S.editMoney=!S.editMoney;render();break;
     case "range":S.rangeN=+el.dataset.n;try{localStorage.setItem("gm.range",S.rangeN)}catch(_){}render();break;
     case "cat":S.catOpen=S.catOpen===el.dataset.k?null:el.dataset.k;render();break;
     case "exportMenu":openDialog(`<div class="row" style="justify-content:space-between"><h2>Exportar</h2><button class="iconbtn" data-act="closeDlg" aria-label="Fechar">${ico("x")}</button></div><div style="display:grid;gap:8px">${exportOptions()}</div>`);break;
