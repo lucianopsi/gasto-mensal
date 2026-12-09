@@ -458,6 +458,15 @@ document.body.classList.toggle("hide-vals",S.hideVals);
 function cfg(){const c=S.config||{};return {people:c.people&&c.people.length?c.people:[{id:"hel",name:"Helena"}],cats:c.cats&&c.cats.length?c.cats:DEFAULT_CATS.slice(),recs:c.recs||[],incDefault:c.incDefault||[],planDefault:c.planDefault||[],pix:c.pix||"",catV:c.catV||(S.config?1:2)}}
 function cfgClone(){return JSON.parse(JSON.stringify(Object.assign({},S.config||{},cfg())))} /* inclui people */
 function getMonth(ym){return S.months[ym]||null}
+// Mês que ainda não foi montado herda as entradas do mês anterior mais próximo que foi montado.
+// O que for removido num mês continua removido nos seguintes, porque a cópia parte sempre do anterior.
+function prevSetup(ym){for(let k=1;k<=24;k++){const pm=getMonth(addM(ym,-k));if(pm&&(pm.initDone||(pm.inc||[]).length))return pm}return null}
+function carryInc(ym){
+  const d0=getMonth(ym);if(d0&&(d0.initDone||(d0.inc||[]).length))return false;
+  const p=prevSetup(ym);if(!p)return false;
+  const d=monthOrBlank(ym);d.inc=(p.inc||[]).map(x=>({id:rid(),d:x.d,v:x.v}));d.initDone=true;if((p.plan||[]).length)d.planAsk=true;
+  saveMonth(d);return true; // saveMonth já redesenha a tela
+}
 function blankMonth(ym){return {ym,items:[],inc:[],plan:[],adj:[],rec:{},hel:{paid:false}}}
 function monthOrBlank(ym){return S.months[ym]?JSON.parse(JSON.stringify(S.months[ym])):blankMonth(ym)}
 
@@ -647,6 +656,7 @@ function render(){
     <div class="row" style="justify-content:center">${em?`<button class="btn primary" data-act="switchAcc">Sair e entrar com outra conta</button>`:""}<button class="btn" onclick="location.reload()">Tentar de novo</button></div></div>`;return}
   if(S.needLogin){$main.innerHTML=`<div class="panel empty" style="display:flex;flex-direction:column;gap:14px;align-items:center"><img src="icons/icon-192.png" alt="" width="64" height="64" style="border-radius:16px"><h2>Entre para ver seus gastos</h2><p style="margin:0">Use sua conta Google. Os dados ficam sincronizados entre celular e computador.</p><button class="btn primary" data-act="login">Entrar com Google</button></div>`;return}
   if(!S.ready){$main.innerHTML=`<div class="skeleton">Carregando seus gastos…</div>`;return}
+  if(S.canEdit&&!S.helenaMode&&carryInc(S.ym))return;
   document.body.classList.toggle("wide",S.tab==="inicio");
   const v={inicio:vInicio,lanc:vLanc,painel:vPainel,helena:vHelena,importar:vImportar,ajustes:vAjustes}[S.tab]||vInicio;
   $main.innerHTML=v();
@@ -667,9 +677,13 @@ function vInicio(){
     <button data-act="exportMenu"><span class="ic">${ico("download")}</span>Exportar</button>
     <button data-act="goto" data-tab="ajustes" data-anchor="fixos"><span class="ic">${ico("repeat")}</span>Fixos</button>
   </nav>`;
-  if(!doc||((doc.inc||[]).length===0&&(doc.plan||[]).length===0&&!doc.initDone)){
-    h+=`<div class="banner"><div><b>Entradas e planejamento de ${esc(mLabel(S.ym))}</b><div class="muted">Copie do mês anterior para calcular a sobra. Você ajusta os valores depois.</div></div>
-    <div class="row"><button class="btn primary" data-act="initMonth">Copiar do mês anterior</button><button class="btn ghost" data-act="initBlank">Começar em branco</button></div></div>`;
+  const pv=prevSetup(S.ym);
+  if(!doc||(!doc.initDone&&(doc.inc||[]).length===0)){
+    h+=`<div class="banner"><div><b>Entradas de ${esc(mLabel(S.ym))}</b><div class="muted">Lance as entradas do mês para calcular a sobra. Nos meses seguintes elas se repetem até você remover.</div></div>
+    <div class="row"><button class="btn primary" data-act="addRow" data-kind="inc">Lançar entrada</button></div></div>`;
+  }else if(doc&&doc.planAsk&&!doc.planDone&&(doc.plan||[]).length===0&&pv&&(pv.plan||[]).length){
+    h+=`<div class="banner"><div><b>Planejamento de ${esc(mLabel(S.ym))}</b><div class="muted">O mês anterior tinha ${pv.plan.length} ${pv.plan.length>1?"itens":"item"} de planejamento (${fmt(pv.plan.reduce((a,x)=>a+(+x.v||0),0))}). Quer repetir?</div></div>
+    <div class="row"><button class="btn primary" data-act="initMonth">Copiar do mês anterior</button><button class="btn ghost" data-act="initBlank">Sem planejamento</button></div></div>`;
   }
   if(pend.length){
     h+=`<div class="banner" id="recs"><div class="row" style="justify-content:space-between"><div><b>${pend.length} ${pend.length>1?"gastos fixos aguardando":"gasto fixo aguardando"} confirmação</b><div class="muted">Confira o valor na fatura e confirme.</div></div><button class="btn sm primary" data-act="recAll">Confirmar todos</button></div>
@@ -1248,6 +1262,9 @@ let ED=null;
 function openEditor(ym,idx,card){
   const doc=getMonth(ym);const it=idx!=null&&doc?JSON.parse(JSON.stringify(doc.items[idx])):{d:"",v:0,c:card||"nu",cat:"",sp:"me",tag:"",dt:today()};
   ED={ym,idx,it,instOn:!!it.inst,n:it.inst?it.inst.n:1,N:it.inst?it.inst.N:2,valStr:it.v?money(it.v):""};
+  ED.totStr=ED.instOn&&it.v?money(r2(it.v*ED.N)):"";
+  ED.grp=idx!=null&&it.inst&&it.inst.g?groupItems(it.inst.g,it.id).length:0;
+  ED.scope=ED.grp?"next":"only";
   drawEditor();
   setTimeout(()=>{const el=document.getElementById("ed-d");if(el&&idx==null)el.focus()},30);
 }
@@ -1262,7 +1279,7 @@ function drawEditor(){
    <div class="row" style="justify-content:space-between"><h2 id="ed-t">${ED.idx==null?"Novo gasto":"Editar gasto"}</h2><button class="iconbtn" data-act="closeEd" aria-label="Fechar">${ico("x")}</button></div>
    <label class="field"><span>Descrição</span><input id="ed-d" list="ed-sugg" value="${esc(it.d)}" autocomplete="off"></label>
    <datalist id="ed-sugg">${sugg.map(s=>`<option value="${esc(s)}">`).join("")}</datalist>
-   <div class="f2"><label class="field"><span>Valor ${ED.instOn?"da parcela":"total"} (R$)</span><input id="ed-v" class="num" inputmode="decimal" value="${esc(ED.valStr)}" placeholder="0,00"></label>
+   <div class="f2"><label class="field"><span>${ED.instOn?"Valor de cada parcela":"Valor total"} (R$)</span><input id="ed-v" class="num" inputmode="decimal" value="${esc(ED.valStr)}" placeholder="0,00"></label>
    <label class="field"><span>Fatura de</span><select id="ed-ym">${monthOptions(ED.ym2||ED.ym)}</select></label></div>
    <div class="field"><span>Onde foi pago</span><div class="seg" role="group">${Object.entries(CARDS).map(([k,c])=>`<button data-act="edC" data-k="${k}" aria-pressed="${it.c===k}">${c.name}</button>`).join("")}</div></div>
    <div class="field"><span>Quem paga</span><div class="seg" role="group">${[["me","Só eu"],["half","Dividir ½"],["hel","Outro paga 100%"]].map(([k,l])=>`<button data-act="edS" data-k="${k}" aria-pressed="${it.sp===k}">${l}</button>`).join("")}</div></div>
@@ -1272,8 +1289,14 @@ function drawEditor(){
    <label class="field"><span>Etiqueta (opcional)</span><input id="ed-tag" list="ed-tags" value="${esc(it.tag||"")}" placeholder="ex.: Curitiba"></label>
    <datalist id="ed-tags">${tags.map(t=>`<option value="${esc(t)}">`).join("")}</datalist>
    <label class="row" style="gap:8px"><input type="checkbox" id="ed-inst" ${ED.instOn?"checked":""} style="width:auto;min-height:0"> Compra parcelada</label>
-   ${ED.instOn?`<div class="f2"><label class="field"><span>Parcela atual</span><input id="ed-n" type="number" min="1" max="48" value="${ED.n}"></label><label class="field"><span>Total de parcelas</span><input id="ed-N" type="number" min="2" max="48" value="${ED.N}"></label></div>`:""}
-   <div class="preview">Sua parte: <b class="num">${fmt(me)}</b> · ${esc(it.sp==="me"?"Outros":pname(it.who||"hel"))}: <b class="num">${fmt(v-me)}</b>${ED.instOn&&ED.idx==null&&ED.N>ED.n?` · gera ${ED.N-ED.n} parcela${ED.N-ED.n>1?"s":""} nos próximos meses`:""}</div>
+   ${ED.instOn?`<div class="f2"><label class="field"><span>Parcela atual</span><input id="ed-n" type="number" min="1" max="48" value="${ED.n}"></label><label class="field"><span>Total de parcelas</span><input id="ed-N" type="number" min="2" max="48" value="${ED.N}"></label></div>
+   <label class="field"><span>Valor total da compra (R$)</span><input id="ed-tot" class="num" inputmode="decimal" value="${esc(ED.totStr||"")}" placeholder="preencha um dos dois"></label>
+   <div class="muted" style="font-size:12.5px;margin-top:-4px">Preencha o valor da parcela ou o total da compra: o outro é calculado.</div>
+   ${ED.idx!=null?`<label class="field"><span>Aplicar a alteração em</span><select id="ed-scope">
+     <option value="next" ${ED.scope==="next"?"selected":""}>Esta e as próximas parcelas</option>
+     <option value="all" ${ED.scope==="all"?"selected":""}>Todas as parcelas (anteriores também)</option>
+     <option value="only" ${ED.scope==="only"?"selected":""}>Só esta parcela</option></select></label>`:""}`:""}
+   <div class="preview">Sua parte: <b class="num">${fmt(me)}</b> · ${esc(it.sp==="me"?"Outros":pname(it.who||"hel"))}: <b class="num">${fmt(v-me)}</b>${ED.instOn&&ED.idx==null&&ED.N>ED.n?` · gera as parcelas ${ED.n+1} a ${ED.N} nos próximos meses`:""}</div>
    <div class="row" style="justify-content:space-between">${ED.idx!=null?`<button class="btn danger" data-act="edDel">Excluir</button>`:"<span></span>"}<div class="row"><button class="btn ghost" data-act="closeEd">Cancelar</button><button class="btn primary" data-act="edSave">Salvar</button></div></div>
   </div></div>`;
   if(fid){const f=document.getElementById(fid);if(f){f.focus();try{if(f.setSelectionRange&&/text|search|^$/.test(f.type||""))f.setSelectionRange(f.value.length,f.value.length)}catch(_){}}}
@@ -1284,6 +1307,7 @@ function readEditor(){
   if(g("ed-cat")&&g("ed-cat").value!=="__new__")ED.it.cat=g("ed-cat").value; if(g("ed-tag"))ED.it.tag=g("ed-tag").value.trim();
   if(g("ed-dt"))ED.it.dt=g("ed-dt").value;
   if(g("ed-n"))ED.n=Math.max(1,parseInt(g("ed-n").value)||1); if(g("ed-N"))ED.N=Math.max(2,parseInt(g("ed-N").value)||2);
+  if(g("ed-tot"))ED.totStr=g("ed-tot").value; if(g("ed-scope"))ED.scope=g("ed-scope").value;
 }
 function writeItems(newItems){
   const byM={};for(const x of newItems)(byM[x.ym]=byM[x.ym]||[]).push(x.item);
@@ -1295,9 +1319,29 @@ function expandInstallments(ym,item){
     for(let n=item.inst.n+1;n<=item.inst.N;n++){const f=JSON.parse(JSON.stringify(item));f.id=rid();f.d=`${base} ${n}/${item.inst.N}`;f.inst={n,N:item.inst.N,g:item.inst.g};delete f.dt;out.push({ym:addM(ym,n-item.inst.n),item:f})}}
   return out;
 }
+/* parcelas: todas as parcelas de uma compra têm o mesmo inst.g */
+function groupItems(g,exceptId){const out=[];for(const m of Object.keys(S.months))for(const x of S.months[m].items||[])if(x.inst&&x.inst.g===g&&x.id!==exceptId)out.push({m,x});return out}
+// Refaz as parcelas da compra a partir da parcela editada (mês base = ym, parcela it.inst.n).
+// scope "next": só as seguintes; "all": todas. Cada parcela k vai para o mês ym+(k-n), com o mesmo valor.
+function syncGroup(ym,it,scope){
+  if(!it.inst||scope==="only")return;
+  const {n,N,g}=it.inst;const base=stripInst(it.d.replace(/\s*\(antecipada\)/i,""));
+  const others=groupItems(g,it.id).filter(o=>scope==="all"||o.m>ym||o.x.inst.n>n);
+  const old={};for(const o of others)if(!old[o.x.inst.n])old[o.x.inst.n]=o.x;
+  const docs={};const get=m=>docs[m]||(docs[m]=monthOrBlank(m));
+  for(const o of others){const d=get(o.m);d.items=d.items.filter(x=>x.id!==o.x.id)}
+  for(let k=(scope==="all"?1:n+1);k<=N;k++){if(k===n)continue;
+    const prev=old[k];const f=JSON.parse(JSON.stringify(it));
+    f.id=prev?prev.id:rid();f.d=`${base} ${k}/${N}`;f.inst={n:k,N,g};delete f.ts;
+    if(prev&&prev.dt)f.dt=prev.dt;else delete f.dt;if(prev&&prev.card4)f.card4=prev.card4;if(prev&&prev.src)f.src=prev.src;
+    if(prev&&!prev.proj)delete f.proj;else f.proj=true;
+    get(addM(ym,k-n)).items.push(f)}
+  for(const m in docs)saveMonth(docs[m]);
+}
 let saving=false;
 function saveEditor(){
-  if(saving)return;readEditor();const v=parseMoney(ED.valStr);
+  if(saving)return;readEditor();let v=parseMoney(ED.valStr);
+  if(ED.instOn&&!v){const tot=parseMoney(ED.totStr);if(tot)v=r2(tot/ED.N)}
   if(!ED.it.d.trim()){toast("Informe a descrição");return}
   if(!v||v<=0){toast("Informe um valor maior que zero");return}
   if(v>1e6){toast("Valor muito alto. Confira o número.");return}
@@ -1310,7 +1354,9 @@ function saveEditor(){
   else{
     const doc=monthOrBlank(ED.ym);
     if(target===ED.ym){doc.items[ED.idx]=it;saveMonth(doc)}else{doc.items.splice(ED.idx,1);saveMonth(doc);writeItems([{ym:target,item:it}])}
-    toast("Alterações salvas")}
+    const sc=ED.instOn?ED.scope:"only";
+    if(sc!=="only")setTimeout(()=>syncGroup(target,it,sc),0);
+    toast(sc==="next"?"Salvo nesta e nas próximas parcelas":sc==="all"?"Salvo em todas as parcelas":"Alterações salvas")}
   ED=null;drawEditor();
 }
 function deleteEditor(){
@@ -1443,10 +1489,11 @@ document.addEventListener("click",e=>{
     case "expXlsx":closeDialog();exportXLSX();break;
     case "expCsv":closeDialog();exportCSV();break;
     case "expJson":closeDialog();exportJSON();break;
-    case "initMonth":{const d=doc();let p=null;for(let k=1;k<=12;k++){const pm=getMonth(addM(S.ym,-k));if(pm&&((pm.inc||[]).length||(pm.plan||[]).length)){p=pm;break}}
-      const c=cfg();d.inc=(p?p.inc:c.incDefault).map(x=>({id:rid(),d:x.d,v:x.v}));d.plan=(p?p.plan:c.planDefault).map(x=>({id:rid(),d:x.d,v:x.v}));d.initDone=true;saveMonth(d);toast("Entradas e planejamento copiados");break}
-    case "initBlank":{const d=doc();d.initDone=true;saveMonth(d);break}
-    case "addRow":{const d=doc();const k=el.dataset.kind;d[k]=(d[k]||[]).concat([{id:rid(),d:k==="adj"?"Ajuste":k==="inc"?"Entrada":"Reserva",v:0}]);d.initDone=true;S.open[k==="adj"?"h-adj":"money"]=true;saveMonth(d);break}
+    case "initMonth":{const d=doc();const p=prevSetup(S.ym);
+      if(!(d.inc||[]).length&&p)d.inc=(p.inc||[]).map(x=>({id:rid(),d:x.d,v:x.v}));
+      d.plan=(p?p.plan||[]:cfg().planDefault).map(x=>({id:rid(),d:x.d,v:x.v}));d.initDone=true;d.planDone=true;saveMonth(d);toast("Planejamento copiado");break}
+    case "initBlank":{const d=doc();d.initDone=true;d.planDone=true;saveMonth(d);break}
+    case "addRow":{const d=doc();const k=el.dataset.kind;d[k]=(d[k]||[]).concat([{id:rid(),d:k==="adj"?"Ajuste":k==="inc"?"Entrada":"Reserva",v:0}]);d.initDone=true;S.open[k==="adj"?"h-adj":"money"]=true;if(k!=="adj")S.editMoney=true;saveMonth(d);break}
     case "delRow":{const d=doc();const k=el.dataset.kind;d[k]=(d[k]||[]).filter(x=>x.id!==el.dataset.id);saveMonth(d);break}
     case "recOk":case "recSkip":case "recAll":{
       const d=doc();d.rec=d.rec||{};const ids=a==="recAll"?pendingRecs(S.ym).map(r=>r.id):[el.dataset.id];
@@ -1486,9 +1533,17 @@ document.addEventListener("change",e=>{
   if(t.matches&&t.matches("select[data-catsel]")&&t.value==="__new__"){
     if(t.id==="ed-cat")readEditor();
     openNewCat(t.id);return}
-  if(t.id==="ed-inst"){readEditor();ED.instOn=t.checked;const i=instOf(ED.it.d);if(i){ED.n=i.n;ED.N=i.N}drawEditor();return}
+  if(t.id==="ed-inst"){readEditor();ED.instOn=t.checked;const i=instOf(ED.it.d);if(i){ED.n=i.n;ED.N=i.N}
+    const v=parseMoney(ED.valStr);
+    if(ED.instOn&&v){ED.totStr=money(v);ED.valStr=money(r2(v/ED.N))} // o que estava em "valor total" vira o total da compra
+    else if(!ED.instOn){const tot=parseMoney(ED.totStr);if(tot)ED.valStr=money(tot);ED.totStr=""}
+    drawEditor();return}
   if(t.id==="ed-d"){setTimeout(()=>{if(!ED)return;const L=learn().get(baseKey(t.value));readEditor();if(L&&ED.idx==null){ED.it.cat=CAT_RENAME[L.cat]||L.cat;ED.it.sp=L.sp;ED.it.c=L.c;if(L.who&&people().some(p=>p.id===L.who))ED.it.who=L.who;else delete ED.it.who}else if(ED.idx==null){ED.it.cat=suggestCat(t.value)}const i=instOf(t.value);if(i&&ED.idx==null){ED.instOn=true;ED.n=i.n;ED.N=i.N}drawEditor()},0);return}
-  if(t.id==="ed-n"||t.id==="ed-N"){readEditor();drawEditor();return}
+  if(t.id==="ed-n"||t.id==="ed-N"){const tot=parseMoney(ED.totStr);readEditor();
+    if(t.id==="ed-N"){const v=parseMoney(ED.valStr); // gasto existente: mantém a parcela; gasto novo: mantém o total
+      if(ED.idx==null&&tot)ED.valStr=money(r2(tot/ED.N));else if(v)ED.totStr=money(r2(v*ED.N))}
+    drawEditor();return}
+  if(t.id==="ed-scope"){ED.scope=t.value;return}
   if(t.id==="fcat"){S.filterCat=t.value;render();return}
   if(t.dataset.catren!=null){renameCategory(t.dataset.catren,t.value);return}
   if(t.dataset.pren!=null){const name=t.value.trim().replace(/\s+/g," ");if(!name){render();return}if(people().some(p=>p.id!==t.dataset.pren&&norm(p.name)===norm(name))){toast("Já existe uma pessoa com esse nome");render();return}
@@ -1507,7 +1562,9 @@ document.addEventListener("change",e=>{
 document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("details.drw")){S.open[d.dataset.key]=d.open;try{localStorage.setItem("gm.open",JSON.stringify(S.open))}catch(_){}}},true);
 document.addEventListener("input",e=>{
   if(e.target.id==="q"){S.query=e.target.value;const pos=e.target.selectionStart;render();const q=document.getElementById("q");if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}}
-  if(e.target.id==="ed-v"&&ED){ED.valStr=e.target.value;const v=parseMoney(ED.valStr)||0;const me=ED.it.sp==="me"?v:ED.it.sp==="half"?v/2:0;const p=document.querySelector(".preview");if(p){p.children[0].textContent=fmt(me);p.children[1].textContent=fmt(v-me)}}
+  if(e.target.id==="ed-tot"&&ED){ED.totStr=e.target.value;const tot=parseMoney(ED.totStr);if(tot){ED.valStr=money(r2(tot/ED.N));const iv=document.getElementById("ed-v");if(iv)iv.value=ED.valStr}}
+  if(e.target.id==="ed-v"&&ED&&ED.instOn){const v=parseMoney(e.target.value);const it2=document.getElementById("ed-tot");if(v&&it2){ED.totStr=money(r2(v*ED.N));it2.value=ED.totStr}}
+  if((e.target.id==="ed-v"||e.target.id==="ed-tot")&&ED){if(e.target.id==="ed-v")ED.valStr=e.target.value;const v=parseMoney(ED.valStr)||0;const me=ED.it.sp==="me"?v:ED.it.sp==="half"?v/2:0;const p=document.querySelector(".preview");if(p){p.children[0].textContent=fmt(me);p.children[1].textContent=fmt(v-me)}}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElementById("dlg").innerHTML){closeDialog();if(NEWCAT){NEWCAT=null;ED?drawEditor():render()}}else if(ED){ED=null;drawEditor()}}
   if(e.key==="Enter"&&e.target.id==="nc-name"){e.preventDefault();createCategory()}
